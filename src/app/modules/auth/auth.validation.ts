@@ -6,6 +6,12 @@ const loginValidationSchema = z.object({
     password: z.string({ required_error: "Password is required" }),
   }),
 });
+const verifyCodeValidationSchema = z.object({
+  body: z.object({
+    email: z.string({ required_error: "email is required." }).trim().email("Enter a valid email address"),
+    code: z.string({ required_error: "Code is required" }).regex(/^\d{6}$/, "Enter the 6-digit code"),
+  }),
+});
 const forgetPasswordValidationSchema = z.object({
   body: z.object({
     email: z.string({ required_error: "email is required." }),
@@ -28,6 +34,7 @@ const refreshTokenValidationSchema = z.object({
 
 export const AuthValidation = {
   loginValidationSchema,
+  verifyCodeValidationSchema,
   forgetPasswordValidationSchema,
   resetPasswordValidationSchema,
   refreshTokenValidationSchema

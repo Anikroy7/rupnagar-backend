@@ -4,18 +4,17 @@ import catchAsync from "../../utils/catchAsync";
 import { UserServices } from "./user.service";
 
 const createUser = catchAsync(async (req, res) => {
-  const userData = req.body;
-  const result = await UserServices.createUserIntoDB(userData);
+  const result = await UserServices.createUserIntoDB(req.body);
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    statusCode: httpStatus.CREATED,
     success: true,
     message: "User registered successfully",
     data: result,
   });
 });
+
 const getUser = catchAsync(async (req, res) => {
   const { userId } = (req as any).user;
-
   const result = await UserServices.getUserFromDB(userId);
   sendResponse(res, {
     success: true,
@@ -24,9 +23,9 @@ const getUser = catchAsync(async (req, res) => {
     data: result,
   });
 });
+
 const updateUser = catchAsync(async (req, res) => {
   const { userId } = (req as any).user;
-
   const result = await UserServices.updateUserIntoDB(userId, req.body);
   sendResponse(res, {
     success: true,
@@ -35,10 +34,9 @@ const updateUser = catchAsync(async (req, res) => {
     data: result,
   });
 });
+
 const updateSingleUser = catchAsync(async (req, res) => {
-  const { userId } = req.params;
-
-  const result = await UserServices.updateUserIntoDB(userId, req.body);
+  const result = await UserServices.updateUserIntoDB(req.params.userId, req.body);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -46,45 +44,15 @@ const updateSingleUser = catchAsync(async (req, res) => {
     data: result,
   });
 });
-const addFollowers = catchAsync(async (req, res) => {
 
-  const { userId, followingId } = req.body;
-  const result = await UserServices.addUserFollwers(userId, followingId);
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: "Follwing this user",
-    data: result,
-  });
-});
-const deleteFollowers = catchAsync(async (req, res) => {
-  const { userId, followingId } = req.body;
-  const result = await UserServices.deleteUserFollwers(userId, followingId);
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: "Unfollow user successfully!",
-    data: result,
-  });
-});
 const getAllUsers = catchAsync(async (req, res) => {
-
-  const result = await UserServices.getAllUsersFromDB();
-  sendResponse(res, {
+  const { data, meta } = await UserServices.getAllUsersFromDB(req.query);
+  res.status(httpStatus.OK).json({
     success: true,
     statusCode: httpStatus.OK,
-    message: "User profile retrieved successfully",
-    data: result,
-  });
-});
-const getGroupUsersInfo = catchAsync(async (req, res) => {
-  const ids = req.body
-  const result = await UserServices.getGroupUsersInfoFromDB(ids);
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: "User profile retrieved successfully",
-    data: result,
+    message: "Users retrieved successfully",
+    meta,
+    data,
   });
 });
 
@@ -93,8 +61,5 @@ export const UserControllers = {
   getUser,
   updateUser,
   getAllUsers,
-  deleteFollowers,
-  addFollowers,
-  getGroupUsersInfo,
-  updateSingleUser
+  updateSingleUser,
 };

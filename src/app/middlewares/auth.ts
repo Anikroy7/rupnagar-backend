@@ -33,14 +33,19 @@ const auth = (...requiredRoles: TUserRole[]) => {
       throw new AppError(httpStatus.NOT_FOUND, "This user is not found !");
     }
 
-    if (requiredRoles && !requiredRoles.includes(role)) {
+    if (user.isDeleted || user.status === "blocked") {
+      throw new AppError(httpStatus.FORBIDDEN, "This account is not active.");
+    }
+
+    // trust the role stored in the DB, not only the token
+    if (requiredRoles.length && !requiredRoles.includes(user.role)) {
       throw new AppError(
         httpStatus.UNAUTHORIZED,
         "You have no access to this route!",
       );
     }
 
-    (req as any).user = decoded as JwtPayload;
+    (req as any).user = { ...decoded, role: user.role } as JwtPayload;
     next();
   });
 };

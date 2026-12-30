@@ -8,6 +8,8 @@ export enum PackageType {
 
 export type TPackage = {
   type: PackageType;
+  name?: string;
+  services: string[];
   duration: string;
   price: number;
   artistId: Types.ObjectId | string;

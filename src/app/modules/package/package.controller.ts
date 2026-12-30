@@ -4,7 +4,8 @@ import sendResponse from "../../utils/sendResponse";
 import { PackageServices } from "./package.service";
 
 const createPackage = catchAsync(async (req, res) => {
-  const result = await PackageServices.createPackageIntoDB(req.body);
+  const { userId } = (req as any).user;
+  const result = await PackageServices.createPackageIntoDB({ ...req.body, artistId: userId });
 
   sendResponse(res, {
     success: true,

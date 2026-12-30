@@ -9,16 +9,13 @@ const router = express.Router();
 
 router.post(
   "/create",
-  auth(UserRole.ADMIN, UserRole.ARTIST),
+  auth(UserRole.ARTIST),
   validateRequest(PackageValidation.createPackageValidationSchema),
   PackageControllers.createPackage,
 );
 
-router.get(
-  "/artist/:artistId",
-  auth(UserRole.ADMIN, UserRole.CLIENT, UserRole.ARTIST),
-  PackageControllers.getPackagesByArtistId,
-);
+// public: clients browse an artist's packages
+router.get("/artist/:artistId", PackageControllers.getPackagesByArtistId);
 
 router.put(
   "/:packageId",

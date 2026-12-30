@@ -29,6 +29,12 @@ router.get(
 );
 
 router.post(
+  "/verify-code",
+  validateRequest(AuthValidation.verifyCodeValidationSchema),
+  AuthControllers.verifyCode
+);
+
+router.post(
   '/refresh-token',
   // validateRequestCookies(AuthValidation.refreshTokenValidationSchema),
   AuthControllers.refreshToken

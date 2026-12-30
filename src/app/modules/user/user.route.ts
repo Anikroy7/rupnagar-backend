@@ -4,18 +4,16 @@ import auth from "../../middlewares/auth";
 import validateRequest from "../../middlewares/validateRequest";
 import {
   createUserValidationSchema,
-  updateUserFollwersValidationSchema,
   updateUserValidationSchema,
 } from "./user.validation";
 import { UserRole } from "./user.enums";
 
 const router = express.Router();
 
-
 router.post(
   "/create",
   validateRequest(createUserValidationSchema),
-  UserControllers.createUser
+  UserControllers.createUser,
 );
 
 router.get("/", auth(UserRole.ADMIN), UserControllers.getAllUsers);
@@ -33,6 +31,11 @@ router.put(
   UserControllers.updateUser,
 );
 
-router.put("/:userId", UserControllers.updateSingleUser);
+router.put(
+  "/:userId",
+  auth(UserRole.ADMIN),
+  validateRequest(updateUserValidationSchema),
+  UserControllers.updateSingleUser,
+);
 
 export const UsersRoutes = router;

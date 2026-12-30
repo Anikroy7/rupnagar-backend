@@ -15,6 +15,8 @@ const userSchema = new Schema<TUser, UserModel>(
       type: String,
       required: true,
       unique: true,
+      lowercase: true,
+      trim: true,
     },
     phone: {
       type: String,
@@ -37,7 +39,7 @@ const userSchema = new Schema<TUser, UserModel>(
     },
     address: {
       type: String,
-      required: true
+      default: ""
     },
     profileImage: {
       type: String,
@@ -46,7 +48,7 @@ const userSchema = new Schema<TUser, UserModel>(
   
     isVerified: {
       type: Boolean,
-      default: false
+      default: true
     },
     isDeleted: {
       type: Boolean,
@@ -61,6 +63,7 @@ const userSchema = new Schema<TUser, UserModel>(
 userSchema.pre("save", async function (next) {
   // eslint-disable-next-line @typescript-eslint/no-this-alias
   const user = this;
+  if (!user.isModified("password")) return next();
   user.password = await bcrypt.hash(
     user.password,
     Number(config.bcrypt_salt_rounds),

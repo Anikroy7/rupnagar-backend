@@ -50,6 +50,17 @@ const verifyEmail = catchAsync(async (req, res) => {
   });
 });
 
+const verifyCode = catchAsync(async (req, res) => {
+  const result = await AuthServices.verifyCode(req.body);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Email verified successfully",
+    data: result,
+  });
+});
+
 const refreshToken = catchAsync(async (req, res) => {
   const token = req.headers.cookie?.split(" ")[1] as string;
   const result = await AuthServices.refreshToken(token);
@@ -67,5 +78,6 @@ export const AuthControllers = {
   forgetPassword,
   resetPassword,
   verifyEmail,
+  verifyCode,
   refreshToken
 };

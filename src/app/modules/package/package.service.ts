@@ -57,7 +57,15 @@ const updatePackageInDB = async (
 
   const updatedPackage = await Package.findByIdAndUpdate(
     packageId,
-    payload,
+    Object.fromEntries(
+      Object.entries({
+        type: payload.type,
+        name: payload.name,
+        services: payload.services,
+        duration: payload.duration,
+        price: payload.price,
+      }).filter(([, v]) => v !== undefined),
+    ),
     {
       new: true,
       runValidators: true,

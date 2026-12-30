@@ -10,27 +10,41 @@ import jwt from 'jsonwebtoken';
 import bcrypt from "bcrypt";
 
 
+/**
+ * Placeholder until verification emails are sent: every account accepts this code,
+ * so it does NOT prove the email belongs to the user. Replace it with a random,
+ * expiring, per-user code when email is connected.
+ */
+const DEMO_VERIFICATION_CODE = "123456";
+
 const loginUser = async (payload: TLoginUser) => {
   //if the user is exist
   const user = await User.findOne({ email: payload.email }).select(
-    "email password role isVerified"
+    "email password role isVerified status isDeleted"
   );
 
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "Invalid crediantial!");
   }
 
-  if (!user.isVerified) {
-    throw new AppError(
-      httpStatus.FORBIDDEN,
-      "Please verify your email before login.",
-    );
+  if (user.isDeleted || user.status === "blocked") {
+    throw new AppError(httpStatus.FORBIDDEN, "This account is not active.");
   }
 
   //if the password is correct
 
   if (!(await User.isPasswordMatched(payload?.password, user?.password)))
     throw new AppError(httpStatus.FORBIDDEN, "Invalid crediantial!");
+
+  // only after the password check, so strangers cannot probe the account state
+  if (!user.isVerified) {
+    throw new AppError(
+      httpStatus.FORBIDDEN,
+      "Please verify your email before signing in.",
+      "",
+      "EMAIL_NOT_VERIFIED",
+    );
+  }
 
   //create token and sent to the client
 
@@ -199,6 +213,21 @@ const verifyEmail = async (
   };
 };
 
+const verifyCode = async (payload: { email: string; code: string }) => {
+  if (payload.code !== DEMO_VERIFICATION_CODE) {
+    throw new AppError(httpStatus.BAD_REQUEST, "That code is not correct. Please try again.");
+  }
+  const user = await User.findOneAndUpdate(
+    { email: payload.email, isDeleted: { $ne: true } },
+    { isVerified: true },
+    { new: true },
+  );
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "No account found with this email.");
+  }
+  return { email: user.email, isVerified: user.isVerified };
+};
+
 const refreshToken = async (token: string) => {
   // checking if the given token is valid
   const decoded = jwt.verify(
@@ -243,5 +272,6 @@ export const AuthServices = {
   forgetPasswod,
   resetPasswod,
   verifyEmail,
+  verifyCode,
   refreshToken
 };

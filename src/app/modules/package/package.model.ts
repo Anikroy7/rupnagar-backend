@@ -8,6 +8,16 @@ const packageSchema = new Schema<TPackage, PackageModel>(
       enum: ["basic", "premium", "ultimate"],
       required: true,
     },
+    name: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: "",
+    },
+    services: {
+      type: [{ type: String, trim: true, maxlength: 80 }],
+      default: [],
+    },
     duration: {
       type: String,
       required: true,

@@ -78,7 +78,7 @@ const createBooking = async (
 };
 
 const populated = (q: ReturnType<typeof Booking.find>) =>
-  q.populate("clientId", "name email phone").populate("artistId", "name address profileImage");
+  q.populate("clientId", "name email phone profileImage").populate("artistId", "name address profileImage");
 
 const getMyBookings = async (clientId: string) =>
   populated(Booking.find({ clientId }).sort({ date: -1, createdAt: -1 }));
@@ -142,7 +142,7 @@ const changeStatus = async (bookingId: string, user: { userId: string; role: str
   }
   await booking.save();
   return Booking.findById(booking._id)
-    .populate("clientId", "name email phone")
+    .populate("clientId", "name email phone profileImage")
     .populate("artistId", "name address profileImage");
 };
 

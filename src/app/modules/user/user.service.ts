@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import bcrypt from "bcrypt";
 import AppError from "../../errors/AppError";
 import config from "../../config";
+import { destroyCloudinaryImage, uploadBufferToCloudinary } from "../../utils/cloudinaryUpload";
 import { paginationHelper } from "../../utils/paginationHelpers";
 import { TUser } from "./user.interface";
 import { User } from "./user.model";
@@ -61,6 +62,23 @@ const updateUserIntoDB = async (
   });
 };
 
+// One picture per user: a new upload replaces the old file. The returned url carries a version, so browsers do not show a cached one.
+const photoFolder = (userId: string) => `rooplipi/profile/${userId}`;
+const PHOTO_ID = "photo";
+
+const setPhoto = async (userId: string, file?: Express.Multer.File) => {
+  if (!file) throw new AppError(httpStatus.BAD_REQUEST, "Please choose an image");
+  const { url } = await uploadBufferToCloudinary(file.buffer, photoFolder(userId), PHOTO_ID);
+  await User.updateOne({ _id: userId }, { profileImage: url });
+  return { profileImage: url };
+};
+
+const removePhoto = async (userId: string) => {
+  await User.updateOne({ _id: userId }, { profileImage: "" });
+  await destroyCloudinaryImage(`${photoFolder(userId)}/${PHOTO_ID}`);
+  return { profileImage: "" };
+};
+
 const getAllUsersFromDB = async (query: Record<string, unknown>) => {
   const { page, limit, skip } = paginationHelper.calculatePagination({
     page: Number(query.page),
@@ -85,5 +103,7 @@ export const UserServices = {
   createUserIntoDB,
   getUserFromDB,
   updateUserIntoDB,
+  setPhoto,
+  removePhoto,
   getAllUsersFromDB,
 };

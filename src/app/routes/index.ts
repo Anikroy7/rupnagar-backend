@@ -10,6 +10,7 @@ import { BookingRoutes } from "../modules/booking/booking.route";
 import { ArtistRoutes } from "../modules/artist/artist.route";
 import { SavedArtistRoutes } from "../modules/saved-artist/saved-artist.route";
 import { AdminRoutes } from "../modules/admin/admin.route";
+import { ChatRoutes } from "../modules/chat/chat.route";
 
 const router = Router();
 
@@ -25,6 +26,7 @@ const moduleRoutes = [
   { path: "/artists", route: ArtistRoutes },
   { path: "/saved-artists", route: SavedArtistRoutes },
   { path: "/admin", route: AdminRoutes },
+  { path: "/chats", route: ChatRoutes },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

@@ -2,6 +2,7 @@ import express from "express";
 import { UserControllers } from "../user/user.contoller";
 import auth from "../../middlewares/auth";
 import validateRequest from "../../middlewares/validateRequest";
+import { memoryUploader } from "../../utils/memoryUploader";
 import {
   createUserValidationSchema,
   updateUserValidationSchema,
@@ -30,6 +31,9 @@ router.put(
   validateRequest(updateUserValidationSchema),
   UserControllers.updateUser,
 );
+
+router.post("/me/photo", auth(), memoryUploader.single("image"), UserControllers.uploadPhoto);
+router.delete("/me/photo", auth(), UserControllers.removePhoto);
 
 router.put(
   "/:userId",

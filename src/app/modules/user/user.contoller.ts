@@ -35,6 +35,16 @@ const updateUser = catchAsync(async (req, res) => {
   });
 });
 
+const uploadPhoto = catchAsync(async (req, res) => {
+  const result = await UserServices.setPhoto((req as any).user.userId, req.file);
+  sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Photo updated", data: result });
+});
+
+const removePhoto = catchAsync(async (req, res) => {
+  const result = await UserServices.removePhoto((req as any).user.userId);
+  sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Photo removed", data: result });
+});
+
 const updateSingleUser = catchAsync(async (req, res) => {
   const result = await UserServices.updateUserIntoDB(req.params.userId, req.body);
   sendResponse(res, {
@@ -62,4 +72,6 @@ export const UserControllers = {
   updateUser,
   getAllUsers,
   updateSingleUser,
+  uploadPhoto,
+  removePhoto,
 };

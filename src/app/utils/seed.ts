@@ -3,6 +3,7 @@ import { seedDefaultCategories } from "../modules/category/category.service";
 import { UserRole } from "../modules/user/user.enums";
 import { Booking } from "../modules/booking/booking.model";
 import { Category } from "../modules/category/category.model";
+import { Conversation, Message } from "../modules/chat/chat.model";
 import { ArtistCategory } from "../modules/artist-category/artist-category.model";
 import { User } from "../modules/user/user.model";
 
@@ -25,8 +26,8 @@ export const seedAdmin = async () => {
 };
 
 export const runSeeds = async () => {
-  // make sure unique indexes (double-booking guard etc.) exist before serving traffic
-  await Promise.all([Booking.init(), Category.init(), ArtistCategory.init()]);
+  // make sure unique indexes (double-booking guard, one chat per client and artist, etc.) exist before serving traffic
+  await Promise.all([Booking.init(), Category.init(), ArtistCategory.init(), Conversation.init(), Message.init()]);
   await seedDefaultCategories();
   await seedAdmin();
 };

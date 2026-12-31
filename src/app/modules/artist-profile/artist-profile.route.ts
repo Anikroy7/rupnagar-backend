@@ -12,6 +12,7 @@ import { ArtistCategory } from "../artist-category/artist-category.model";
 import { Package } from "../package/package.model";
 import { UserRole } from "../user/user.enums";
 import { User } from "../user/user.model";
+import { UserServices } from "../user/user.service";
 import { ArtistProfile, EXPERIENCE_LEVELS, WORK_PLACES } from "./artist-profile.model";
 
 const router = express.Router();
@@ -85,16 +86,14 @@ router.put(
   }),
 );
 
+// Kept for older app versions; new ones use /users/me/photo.
 router.post(
   "/photo",
   auth(UserRole.ARTIST),
   memoryUploader.single("image"),
   catchAsync(async (req, res) => {
-    const artistId = (req as any).user.userId as string;
-    if (!req.file) throw new AppError(httpStatus.BAD_REQUEST, "Please choose an image");
-    const { url } = await uploadBufferToCloudinary(req.file.buffer, `rooplipi/profile/${artistId}`);
-    await User.updateOne({ _id: artistId }, { profileImage: url });
-    sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Photo updated", data: { profileImage: url } });
+    const data = await UserServices.setPhoto((req as any).user.userId, req.file);
+    sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Photo updated", data });
   }),
 );
 
